@@ -33,8 +33,8 @@ Route::get('/', function () {
             : redirect()->route('dashboard');
     }
 
-    return redirect()->route('login');
-});
+    return view('welcome');
+})->name('landing');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
