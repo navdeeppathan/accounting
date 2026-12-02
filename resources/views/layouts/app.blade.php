@@ -7,22 +7,22 @@
     <title>@yield('title', 'Dashboard') — LedgerFlow Practice</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
-<body class="bg-ledger-canvas text-slate-900 min-h-screen" x-data="{ sidebarOpen: false }">
+<body class="bg-ledger-canvas text-slate-900 h-screen overflow-hidden" x-data="{ sidebarOpen: false }">
 @php
     $currentUser = auth()->user();
     $pendingApprovalsCount = \App\Models\ApprovalRequest::where('status', 'pending')->count();
 @endphp
 
-<div class="min-h-screen flex">
+<div class="h-screen overflow-hidden flex">
     {{-- Mobile Backdrop --}}
     <div x-show="sidebarOpen" x-transition.opacity @click="sidebarOpen = false"
          class="fixed inset-0 z-30 bg-slate-900/50 lg:hidden" style="display: none;"></div>
 
-    {{-- Left Sidebar (Deep Ledger Navy) --}}
+    {{-- Left Sidebar (Fixed Deep Ledger Navy with Scrollable Nav Tabs) --}}
     <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
-           class="fixed inset-y-0 left-0 z-40 w-64 bg-ledger-navy text-slate-200 flex flex-col transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static lg:inset-auto shrink-0">
+           class="fixed inset-y-0 left-0 z-40 w-64 h-full bg-ledger-navy text-slate-200 flex flex-col transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static shrink-0">
         {{-- Brand --}}
-        <div class="h-16 px-5 flex items-center justify-between border-b border-white/10">
+        <div class="h-16 shrink-0 px-5 flex items-center justify-between border-b border-white/10">
             <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 text-white font-semibold tracking-tight">
                 <span class="w-8 h-8 rounded-lg bg-ledger-teal/20 border border-teal-400/30 flex items-center justify-center text-teal-300">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -39,7 +39,7 @@
         </div>
 
         {{-- Navigation --}}
-        <nav class="flex-1 px-3 py-4 space-y-6 overflow-y-auto text-sm">
+        <nav class="flex-1 min-h-0 px-3 py-4 space-y-6 overflow-y-auto sidebar-scroll text-sm">
             <div>
                 <p class="px-3 mb-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400">Practice Office</p>
                 <div class="space-y-1">
@@ -250,7 +250,7 @@
         </nav>
 
         {{-- Logged-in User Footer --}}
-        <div class="p-4 border-t border-white/10 bg-ledger-navy-dark">
+        <div class="shrink-0 p-4 border-t border-white/10 bg-ledger-navy-dark">
             <div class="flex items-center justify-between gap-2">
                 <div class="min-w-0">
                     <p class="text-sm font-medium text-white truncate">{{ $currentUser->name }}</p>
@@ -269,9 +269,9 @@
     </aside>
 
     {{-- Main Workspace --}}
-    <div class="flex-1 flex flex-col min-w-0">
+    <div class="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         {{-- Top Bar --}}
-        <header class="h-16 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 sticky top-0 z-20">
+        <header class="h-16 shrink-0 bg-white border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-4 z-20">
             <div class="flex items-center gap-3 min-w-0">
                 <button @click="sidebarOpen = true" class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -298,30 +298,33 @@
             </div>
         </header>
 
-        {{-- Alerts --}}
-        <div class="px-4 sm:px-6 pt-5 space-y-3">
-            @if(session('success'))
-                <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center justify-between">
-                    <span>{{ session('success') }}</span>
-                </div>
-            @endif
+        {{-- Scrollable Main Area --}}
+        <div class="flex-1 min-h-0 overflow-y-auto">
+            {{-- Alerts --}}
+            <div class="px-4 sm:px-6 pt-5 space-y-3">
+                @if(session('success'))
+                    <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-center justify-between">
+                        <span>{{ session('success') }}</span>
+                    </div>
+                @endif
 
-            @if($errors->any())
-                <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm">
-                    <p class="font-semibold mb-1">Please fix the following:</p>
-                    <ul class="list-disc list-inside space-y-0.5">
-                        @foreach($errors->all() as $error)
-                            <li>{{ $error }}</li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
+                @if($errors->any())
+                    <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm">
+                        <p class="font-semibold mb-1">Please fix the following:</p>
+                        <ul class="list-disc list-inside space-y-0.5">
+                            @foreach($errors->all() as $error)
+                                <li>{{ $error }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                @endif
+            </div>
+
+            {{-- Page Content --}}
+            <main class="p-4 sm:p-6">
+                @yield('content')
+            </main>
         </div>
-
-        {{-- Page Content --}}
-        <main class="flex-1 p-4 sm:p-6">
-            @yield('content')
-        </main>
     </div>
 </div>
 </body>
